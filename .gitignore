@@ -58,3 +58,6 @@ functions/node_modules/
 functions/lib/
 # Service accounts — never commit
 *service-account*.json
+
+# Built APKs (too large for git; produced by flutter build)
+delivery/*.apk

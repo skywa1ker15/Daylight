@@ -19,7 +19,7 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "app.daylight.daylight"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

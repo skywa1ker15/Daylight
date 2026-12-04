@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/utilities/motion.dart';
 import '../core/widgets/glass_nav_bar.dart';
+import '../features/notifications/presentation/notification_route_listener.dart';
 
 /// Hosts the five primary tabs (one navigator per tab, state preserved by
 /// `StatefulShellRoute.indexedStack`) under the floating [GlassNavBar].
@@ -53,7 +54,8 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final index = widget.navigationShell.currentIndex;
-    return PopScope(
+    // Keeps reminders in sync and opens routes from tapped notifications.
+    return NotificationRouteListener(child: PopScope(
       canPop: index == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && index != 0) _goBranch(0);
@@ -64,6 +66,6 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
         body: FadeTransition(opacity: _opacity, child: widget.navigationShell),
         bottomNavigationBar: GlassNavBar(currentIndex: index, onTap: _goBranch),
       ),
-    );
+    ));
   }
 }

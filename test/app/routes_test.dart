@@ -127,11 +127,14 @@ void main() {
       gate.value = OnboardingGate.completed;
       await pumpApp(tester);
       router.push(Routes.routineRun('r9'));
-      await tester.pumpAndSettle();
+      // The real run screen animates while loading, so pump a fixed duration.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(tester.widget<RoutineRunScreen>(find.byType(RoutineRunScreen)).routineId, 'r9');
 
       router.go(Routes.terms);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(tester.widget<LegalScreen>(find.byType(LegalScreen)).doc, LegalDoc.terms);
     });
 

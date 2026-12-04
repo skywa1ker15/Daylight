@@ -1,122 +1,71 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
-void main() {
-  runApp(const MyApp());
-}
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+import 'app/app.dart';
+import 'core/services/service_providers.dart';
+import 'shared/providers.dart';
 
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+/// Daylight entry point.
+///
+/// Startup never depends on the network or on Firebase/Play being
+/// configured: without `--dart-define` Firebase values the app runs fully
+/// local (guest mode, no cloud sync, subscriptions reported unavailable).
+Future<void> main() async {
+  runZonedGuarded<Future<void>>(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    _configureSystemUi();
+
+    final config = AppConfig.fromEnvironment();
+    final cloud = await DefaultFirebaseBootstrap(config).initialize();
+    AppLogger.info('Startup: $config, cloud: $cloud');
+
+    final container = ProviderContainer(
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        cloudStatusProvider.overrideWithValue(cloud),
+        // Cloud sync only for signed-in Daylight Plus users with Firebase.
+        remoteSyncGatewayProvider.overrideWith((ref) => ref.watch(cloudSyncGatewayProvider)),
+      ],
     );
-  }
+
+    // Uncaught errors → crash reporter (a no-op without consent/Firebase).
+    installErrorHooks(() => container.read(crashReporterProvider));
+    container.read(analyticsServiceProvider);
+
+    // Time zone database + notification channels. Bounded so a slow plugin
+    // can never block the first frame.
+    try {
+      await container.read(notificationServiceProvider).initialize().timeout(const Duration(seconds: 5));
+    } catch (e, st) {
+      AppLogger.warning('Notification setup deferred.', e, st);
+    }
+
+    // Listen to Play purchase updates from launch (purchases completed
+    // while the app was closed are re-delivered and verified).
+    container.read(billingServiceProvider);
+
+    // Long-lived coordinators: reminders follow data/settings changes, and
+    // guest data is linked to an account on sign-in.
+    container.listen<void>(reminderSchedulerProvider, (_, _) {});
+    container.listen(accountLinkCoordinatorProvider, (_, _) {});
+
+    runApp(UncontrolledProviderScope(container: container, child: const DaylightApp()));
+  }, (error, stack) {
+    AppLogger.error('Uncaught zone error.', error, stack);
+  });
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
+void _configureSystemUi() {
+  // Edge-to-edge: content draws behind transparent system bars; screens
+  // pad with MediaQuery insets. Icon brightness is set per theme by the app.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Color(0x00000000),
+    systemNavigationBarColor: Color(0x00000000),
+    systemNavigationBarDividerColor: Color(0x00000000),
+    systemNavigationBarContrastEnforced: false,
+  ));
 }

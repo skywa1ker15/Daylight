@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// Daylight Firestore security rules.
+//
+//   users/{uid}/{table}/{id}   synced rows; only the owner may read/write.
+//   entitlements/{uid}         subscription status; owner may read, written
+//                              ONLY by Cloud Functions (Admin SDK bypasses rules).
+//   purchaseTokens/{hash}      token → owner map; no client access.
+//   obfuscatedAccounts/{hash}  Play account id → uid; no client access.
+//
+// Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function syncedTables() {
+      return ['user_profiles', 'habits', 'habit_schedule_versions', 'habit_completions', 'routines',
+              'routine_steps', 'routine_completions', 'day_tasks', 'daily_resets'];
+    }
+
+    // Tables whose rows carry a userId column (must equal the owner).
+    function userOwnedTables() {
+      return ['habits', 'habit_completions', 'routines', 'routine_completions', 'day_tasks', 'daily_resets'];
+    }
+
+    function optionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function optionalInt(data, field) {
+      return !(field in data) || data[field] == null || data[field] is int;
+    }
+
+    function validRow(uid, table, id) {
+      let d = request.resource.data;
+      return d.keys().size() <= 40
+        && d.id == id
+        && d.ownerUid == uid
+        && d.serverUpdatedAt == request.time
+        && d.updatedAt is int
+        && optionalInt(d, 'deletedAt')
+        && (!(table in userOwnedTables()) || d.userId == uid)
+        // Text limits (generous; the app validates stricter limits).
+        && optionalString(d, 'name', 200)
+        && optionalString(d, 'title', 500)
+        && optionalString(d, 'description', 4000)
+        && optionalString(d, 'displayName', 200)
+        && optionalString(d, 'email', 320)
+        && optionalString(d, 'icon', 64)
+        && optionalString(d, 'localDate', 10)
+        && optionalString(d, 'reflectionAnswers', 20000)
+        && optionalString(d, 'completedStepIds', 20000)
+        && optionalString(d, 'goals', 4000)
+        && optionalString(d, 'interests', 4000);
+    }
+
+    match /users/{uid} {
+      // The parent document is never written by the app; owners may delete it
+      // (cloud data deletion).
+      allow read, delete: if isOwner(uid);
+      allow create, update: if false;
+
+      match /{table}/{id} {
+        allow read: if isOwner(uid) && table in syncedTables();
+        allow create, update: if isOwner(uid) && table in syncedTables() && id.size() <= 64 && validRow(uid, table, id);
+        allow delete: if isOwner(uid) && table in syncedTables();
+      }
+    }
+
+    match /entitlements/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /purchaseTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    match /obfuscatedAccounts/{accountHash} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

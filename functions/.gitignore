@@ -1,0 +1,6 @@
+node_modules/
+lib/
+*.log
+# Never commit service-account keys. Production uses Application Default Credentials.
+*service-account*.json
+.runtimeconfig.json

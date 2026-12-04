@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches DaylightTheme.background (light) so launch → first frame is seamless. -->
+    <color name="daylight_background">#FFF6F4F0</color>
+    <color name="ic_launcher_background">#FFFBF6EE</color>
+    <!-- Notification accent (amber). -->
+    <color name="daylight_accent">#FFE8912D</color>
+</resources>

@@ -10,7 +10,7 @@ Everything needed to launch Daylight on Google Play and earn from the Daylight P
 | Data safety answers.md | Answers for Play Console's Data safety form, worked out from the code |
 | Privacy policy.md / Terms of use.md | Hostable copies of the in-app legal text (fill the placeholders) |
 | Account deletion page.md | The public deletion page Play requires for apps with accounts |
-| User guide.md / .pdf | Getting-started guide for customers (support page or website) |
+| User guide.md / .pdf | Getting-started guide for customers (website or store listing) |
 
 Order: Launch guide steps 1 to 4 → Screenshots set-up → Steps 5 to 7 → closed test → production.
 

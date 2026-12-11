@@ -17,7 +17,7 @@ Data on your phone stays there as guest data. To remove it too, go to **Profile 
 
 ## Ask us to delete your account
 
-If you no longer have the app, email [To be completed by the publisher: support email address] from the email address on your Daylight account, with the subject "Delete my Daylight account". We'll delete the account and its cloud data within [To be completed by the publisher: for example 30 days] and confirm by email.
+If you no longer have the app, email [To be completed by the publisher: contact email address] from the email address on your Daylight account, with the subject "Delete my Daylight account". We'll delete the account and its cloud data within [To be completed by the publisher: for example 30 days] and confirm by email.
 
 ## What we keep
 

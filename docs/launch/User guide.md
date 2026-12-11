@@ -74,7 +74,3 @@ Daylight Plus is an optional monthly subscription through Google Play. It adds u
 - Subscribing needs a free Daylight account, so your subscription follows you to new phones.
 - On a new phone, sign in, then go to **Profile → Subscription → Restore purchases**.
 - Cancel any time in **Google Play → Payments & subscriptions**. You keep Plus until the end of the period you paid for. Nothing is deleted when it ends.
-
-## 10. Help
-
-Questions or problems: [To be completed by the publisher: support email address]

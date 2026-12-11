@@ -65,7 +65,7 @@ Daylight is a personal organisation tool, not medical or professional advice.
 
 - **Category:** Productivity
 - **Tags (choose up to 5 in Play Console):** Habit tracker, Planner, Routine, To-do list, Self-improvement
-- **Contact email:** a support address you check (for example a new `daylight.app.help@…` Gmail). Required and shown publicly.
+- **Contact email:** Google Play requires one and shows it publicly, so it can't be left out. It doesn't have to be a support inbox: use one address for this, the privacy policy contact line and deletion requests (for example a new Gmail used only for Daylight).
 - **Website (optional):** your portfolio page for Daylight
 
 ## Keywords to keep in mind

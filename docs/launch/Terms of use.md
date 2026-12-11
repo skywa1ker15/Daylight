@@ -6,7 +6,7 @@ Daylight helps you build habits and plan your day. It's free to use, with an opt
 
 ## About these terms
 
-These terms apply to your use of the Daylight app. By using the app you agree to them. Provider: [To be completed by the publisher]
+These terms apply to your use of the Daylight app. By using the app you agree to them. Provider: Rushil Byroo
 
 Effective date: [To be completed by the publisher]
 
@@ -45,4 +45,4 @@ You can stop using Daylight at any time by deleting your data and uninstalling t
 
 Governing law: [To be completed by the publisher]
 
-Questions or requests about your data: [To be completed by the publisher] — publisher name, postal address and a contact email address.
+Questions or requests about your data: Rushil Byroo, at [To be completed by the publisher: contact email address].

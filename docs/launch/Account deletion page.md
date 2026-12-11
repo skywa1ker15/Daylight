@@ -2,7 +2,7 @@
 
 > Host this page publicly and give its address to Google Play under App content → Data deletion. Fill the placeholders first.
 
-Daylight is published by [To be completed by the publisher].
+Daylight is published by Rushil Byroo.
 
 ## Delete your account in the app
 

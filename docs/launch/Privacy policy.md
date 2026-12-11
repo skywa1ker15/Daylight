@@ -10,7 +10,7 @@ Daylight is a habit, routine and daily-planning app for Android. This policy exp
 
 Effective date: [To be completed by the publisher]
 
-Questions or requests about your data: [To be completed by the publisher] — publisher name, postal address and a contact email address.
+Questions or requests about your data: Rushil Byroo, at [To be completed by the publisher: contact email address].
 
 ## Data stored on your device
 
